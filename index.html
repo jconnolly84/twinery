@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Y9 – Games Design – Twinery Companion</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Quicksand:wght@500;600;700&display=swap');
+
+  :root {
+    --primary: #2D3282;
+    --primary-light: #4A51C4;
+    --primary-pale: #EEEFFE;
+    --purple: #7C3AED;
+    --purple-pale: #F3EFFE;
+    --teal: #0891B2;
+    --teal-pale: #E0F5FA;
+    --coral: #E05C5C;
+    --coral-pale: #FDEAEA;
+    --gold: #D97706;
+    --gold-pale: #FEF3C7;
+    --green: #059669;
+    --green-pale: #D1FAE5;
+    --orange: #EA580C;
+    --orange-pale: #FFF0E6;
+    --twine: #1A1A2E;
+    --twine-accent: #16213E;
+    --bg: #F0F1FA;
+    --card: #FFFFFF;
+    --text: #1E1E3A;
+    --text-soft: #5B5B8A;
+    --border: #E0E0F0;
+    --radius: 16px;
+    --shadow: 0 4px 24px rgba(45,50,130,0.11);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #1A1A2E 0%, #2D3282 50%, #7C3AED 100%); padding: 28px 24px 22px; text-align: center; position: relative; overflow: hidden; }
+  .header::before { content:''; position:absolute; top:-40px; right:-40px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.05); }
+  .header::after  { content:''; position:absolute; bottom:-60px; left:-30px; width:240px; height:240px; border-radius:50%; background:rgba(255,255,255,0.04); }
+  .header-badge { display:inline-block; background:rgba(255,255,255,0.18); color:#fff; font-size:12px; font-weight:700; padding:4px 14px; border-radius:30px; margin-bottom:8px; letter-spacing:1px; text-transform:uppercase; position:relative; z-index:1; }
+  .header h1 { font-family:'Quicksand',sans-serif; font-size:clamp(20px,5vw,30px); font-weight:700; color:#fff; line-height:1.25; position:relative; z-index:1; }
+  .header p { color:rgba(255,255,255,0.8); font-size:14px; margin-top:6px; position:relative; z-index:1; }
+
+  /* Slide tracker */
+  .slide-tracker { background:linear-gradient(135deg,#1A1A2E,#2D3282); padding:10px 16px; display:flex; align-items:center; gap:7px; position:sticky; top:0; z-index:100; box-shadow:0 2px 12px rgba(0,0,0,0.2); overflow-x:auto; scrollbar-width:none; }
+  .slide-tracker::-webkit-scrollbar { display:none; }
+  .tracker-label { color:rgba(255,255,255,0.85); font-size:11px; font-weight:800; white-space:nowrap; text-transform:uppercase; letter-spacing:0.5px; flex-shrink:0; margin-right:2px; }
+  .pip { width:26px; height:26px; border-radius:7px; background:rgba(255,255,255,0.15); border:2px solid rgba(255,255,255,0.25); color:rgba(255,255,255,0.7); font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; transition:all 0.2s; user-select:none; }
+  .pip:hover { background:rgba(255,255,255,0.3); color:#fff; }
+  .pip.active { background:#fff; color:var(--primary); border-color:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.2); transform:scale(1.15); }
+  .pip.done { background:rgba(5,150,105,0.65); border-color:var(--green); color:#fff; }
+  .pip.done.active { background:var(--green); }
+  .tracker-current { margin-left:auto; flex-shrink:0; color:rgba(255,255,255,0.9); font-size:11px; font-weight:700; white-space:nowrap; background:rgba(255,255,255,0.15); padding:4px 10px; border-radius:20px; }
+
+  .container { max-width:740px; margin:0 auto; padding:20px 14px 10px; }
+
+  /* Slide panels */
+  .slide-panel { display:none; animation:fadeSlide 0.3s ease; }
+  .slide-panel.active { display:block; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Platform banner */
+  .platform-banner { border-radius:14px; padding:11px 16px; margin-bottom:14px; display:flex; align-items:center; gap:10px; font-size:14px; font-weight:800; }
+  .platform-banner .pb-icon { font-size:22px; flex-shrink:0; }
+  .platform-banner .pb-text { flex:1; }
+  .platform-banner .pb-text small { display:block; font-size:12px; font-weight:600; margin-top:2px; opacity:0.8; }
+  .platform-banner.lessonup { background:var(--primary-pale); border:2.5px solid var(--primary); color:#0C1E6E; }
+  .platform-banner.twinery { background:#EEEFFE; border:2.5px solid #2D3282; color:#1A1A2E; }
+  .platform-banner.watch { background:var(--gold-pale); border:2.5px solid var(--gold); color:#78350F; }
+
+  /* Slide chip */
+  .slide-chip { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+  .chip-num { background:var(--primary); color:#fff; font-size:11px; font-weight:800; padding:4px 12px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; white-space:nowrap; }
+  .chip-title { font-size:13px; font-weight:700; color:var(--text-soft); }
+
+  /* Card */
+  .section-card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:16px; overflow:hidden; border:2px solid transparent; transition:border-color 0.3s; }
+  .section-card.complete { border-color:var(--green); }
+  .section-header { padding:14px 20px 12px; display:flex; align-items:center; gap:12px; border-bottom:2px solid var(--border); }
+  .section-icon { width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .section-header h2 { font-family:'Quicksand',sans-serif; font-size:17px; font-weight:700; }
+  .step-badge { font-size:11px; font-weight:800; padding:3px 10px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px; display:inline-block; margin-bottom:3px; }
+  .section-body { padding:16px 20px; }
+
+  /* Info boxes */
+  .info-box { border-radius:13px; padding:12px 14px; margin-bottom:12px; font-size:14px; line-height:1.65; }
+  .info-box.blue   { background:var(--primary-pale); border-left:4px solid var(--primary); }
+  .info-box.purple { background:var(--purple-pale);  border-left:4px solid var(--purple); }
+  .info-box.teal   { background:var(--teal-pale);    border-left:4px solid var(--teal); }
+  .info-box.coral  { background:var(--coral-pale);   border-left:4px solid var(--coral); }
+  .info-box.gold   { background:var(--gold-pale);    border-left:4px solid var(--gold); }
+  .info-box.green  { background:var(--green-pale);   border-left:4px solid var(--green); }
+  .info-box.orange { background:var(--orange-pale);  border-left:4px solid var(--orange); }
+  .info-box.dark   { background:#1A1A2E; border-left:4px solid var(--purple); color:#C7D2FE; }
+  .info-box strong { display:block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:5px; opacity:0.65; }
+
+  /* Look box */
+  .look-box { background:var(--teal-pale); border:2px solid var(--teal); border-radius:13px; padding:12px 14px; margin-bottom:12px; display:flex; gap:10px; align-items:flex-start; font-size:14px; color:#0C5A6F; }
+  .look-box .lo-icon { font-size:20px; flex-shrink:0; }
+  .look-box strong { display:block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; color:#0891B2; }
+
+  /* Twine code block */
+  .twine-code { background:#1A1A2E; border-radius:13px; padding:14px 16px; margin-bottom:12px; font-family:monospace; font-size:15px; color:#A5B4FC; position:relative; border:2px solid #2D3282; }
+  .twine-code::before { content:'Twinery code'; position:absolute; top:-10px; left:14px; background:#2D3282; color:#fff; font-size:10px; font-weight:800; font-family:'Nunito',sans-serif; padding:2px 10px; border-radius:20px; letter-spacing:0.5px; text-transform:uppercase; }
+  .twine-code .tc-link { color:#67E8F9; }
+  .twine-code .tc-text { color:#E0E7FF; }
+  .twine-code .tc-comment { color:#6EE7B7; font-style:italic; font-size:13px; display:block; margin-top:4px; }
+
+  /* Scenario cards */
+  .scenario-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  @media (max-width:500px) { .scenario-grid { grid-template-columns:1fr; } }
+  .scenario-card { border:2.5px solid var(--border); border-radius:14px; padding:12px 14px; background:#fff; cursor:pointer; transition:all 0.2s; user-select:none; }
+  .scenario-card:hover { border-color:var(--purple); transform:translateY(-2px); box-shadow:0 4px 16px rgba(124,58,237,0.15); }
+  .scenario-card.selected { border-color:var(--purple); background:var(--purple-pale); }
+  .scenario-card .sc-emoji { font-size:28px; margin-bottom:6px; display:block; }
+  .scenario-card .sc-title { font-size:13px; font-weight:800; color:var(--primary); margin-bottom:3px; }
+  .scenario-card .sc-desc  { font-size:12px; color:var(--text-soft); line-height:1.4; }
+  .scenario-card.selected .sc-title { color:var(--purple); }
+
+  /* Scenario reveal */
+  .scenario-detail { display:none; background:var(--purple-pale); border:2px solid var(--purple); border-radius:14px; padding:14px 16px; margin-bottom:14px; font-size:13px; line-height:1.65; color:#3B1A6B; animation:fadeSlide 0.25s ease; }
+  .scenario-detail.show { display:block; }
+  .scenario-detail strong { display:block; font-size:11px; font-weight:800; text-transform:uppercase; color:var(--purple); margin-bottom:6px; letter-spacing:0.5px; }
+
+  /* Passage planner */
+  .passage-planner { border:2.5px solid #2D3282; border-radius:16px; overflow:hidden; margin-bottom:14px; }
+  .passage-planner-header { background:linear-gradient(135deg,#1A1A2E,#2D3282); color:#fff; padding:10px 16px; font-size:13px; font-weight:800; display:flex; align-items:center; gap:8px; }
+  .passage-row { display:grid; grid-template-columns:120px 1fr; border-bottom:1.5px solid #E0E0F0; }
+  .passage-row:last-child { border-bottom:none; }
+  .passage-label { background:var(--primary-pale); padding:11px 12px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--primary); display:flex; align-items:center; border-right:1.5px solid #E0E0F0; }
+  .passage-content { padding:11px 14px; font-size:13px; line-height:1.6; background:#fff; }
+  .passage-content em { color:var(--text-soft); font-style:normal; font-size:12px; display:block; margin-top:4px; }
+
+  /* Sentence starters */
+  .starter-box { background:#F5F3FF; border:1.5px dashed var(--purple); border-radius:12px; padding:10px 12px; margin-bottom:10px; }
+  .starter-label { font-size:11px; font-weight:800; text-transform:uppercase; color:var(--purple); letter-spacing:0.5px; margin-bottom:7px; }
+  .starter-btn { display:inline-block; background:var(--primary); color:#fff; border:none; border-radius:20px; padding:5px 12px; font-size:12px; font-family:'Nunito',sans-serif; font-weight:700; cursor:pointer; margin:3px 4px 3px 0; transition:transform 0.15s,background 0.15s; }
+  .starter-btn:hover { background:var(--primary-light); transform:translateY(-1px); }
+  .starter-btn.purple-btn { background:var(--purple); }
+  .starter-btn.teal-btn   { background:var(--teal); }
+  .starter-btn.coral-btn  { background:var(--coral); }
+  .starter-btn.green-btn  { background:var(--green); }
+  .starter-btn.starter-active { outline:3px solid #fff; box-shadow:0 0 0 4px var(--purple); }
+  .starter-popup { background:#fff; border:2.5px solid var(--purple); border-radius:12px; padding:10px 14px; margin-bottom:12px; font-size:14px; font-weight:600; color:var(--purple); animation:popIn 0.25s ease; line-height:1.5; }
+  @keyframes popIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+
+  /* Checklist */
+  .checklist-label { font-size:11px; font-weight:800; text-transform:uppercase; color:var(--text-soft); letter-spacing:0.5px; margin-top:14px; margin-bottom:6px; }
+  .checklist { list-style:none; border-top:2px solid var(--border); padding-top:12px; }
+  .checklist li { display:flex; align-items:flex-start; gap:10px; margin-bottom:9px; font-size:13px; line-height:1.5; cursor:pointer; user-select:none; transition:color 0.2s; }
+  .checklist li.checked { color:var(--green); text-decoration:line-through; opacity:0.7; }
+  .check-box { width:21px; height:21px; border:2.5px solid var(--border); border-radius:7px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; transition:all 0.2s; background:#fff; margin-top:1px; }
+  .checklist li.checked .check-box { background:var(--green); border-color:var(--green); color:#fff; }
+
+  /* Mark done */
+  .mark-done-btn { display:flex; align-items:center; gap:7px; background:var(--green); color:#fff; border:none; border-radius:30px; padding:9px 18px; font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; cursor:pointer; margin-top:16px; transition:all 0.2s; }
+  .mark-done-btn:hover { background:#047857; transform:translateY(-1px); }
+  .mark-done-btn.done, .mark-done-btn:disabled { background:#065F46; opacity:0.85; cursor:default; transform:none; }
+
+  /* Golden rule */
+  .golden-rule { background:linear-gradient(135deg,#FEF3C7,#FDE68A); border:2.5px solid var(--gold); border-radius:16px; padding:13px 16px; margin-bottom:14px; display:flex; gap:12px; align-items:flex-start; }
+  .golden-rule-icon { font-size:24px; flex-shrink:0; margin-top:2px; }
+  .golden-rule-content strong { display:block; font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:0.8px; color:#92400E; margin-bottom:4px; }
+  .golden-rule-content p { font-size:14px; line-height:1.6; color:#78350F; }
+
+  /* Feedback cards */
+  .feedback-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  .feedback-good { background:#ECFDF5; border:2px solid #6EE7B7; border-radius:13px; padding:12px 14px; }
+  .feedback-improve { background:#FEF3C7; border:2px solid #FDE68A; border-radius:13px; padding:12px 14px; }
+  .feedback-label { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+  .feedback-good .feedback-label { color:var(--green); }
+  .feedback-improve .feedback-label { color:var(--gold); }
+  .feedback-good p, .feedback-improve p { font-size:13px; line-height:1.6; }
+
+  /* Nav bar */
+  .nav-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:14px 0 4px; }
+  .nav-btn { display:flex; align-items:center; gap:7px; background:var(--primary); color:#fff; border:none; border-radius:30px; padding:11px 20px; font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; cursor:pointer; transition:all 0.2s; flex-shrink:0; }
+  .nav-btn:hover { background:var(--primary-light); transform:translateY(-1px); }
+  .nav-btn:disabled { background:#B0B0CC; cursor:default; transform:none; }
+  .nav-btn.next { background:var(--purple); }
+  .nav-btn.next:hover { background:#6D28D9; }
+  .nav-btn.next:disabled { background:#C4B5FD; }
+  .nav-info { text-align:center; font-size:12px; font-weight:700; color:var(--text-soft); flex:1; line-height:1.4; }
+  .nav-info span { display:block; font-size:14px; font-weight:800; color:var(--primary); }
+
+  /* Celebrate */
+  .celebrate-banner { background:linear-gradient(135deg,#065F46,#059669); border-radius:16px; padding:16px 20px; margin-bottom:16px; display:none; align-items:center; gap:14px; color:#fff; }
+  .celebrate-banner.show { display:flex; }
+  .big-emoji { font-size:36px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">🎮 Year 9 · Games Design · Lesson 3</div>
+  <h1>Twinery — Your Companion Guide</h1>
+  <p>Follow along with the lesson — tick things off as you go!</p>
+</div>
+
+<div class="slide-tracker" id="tracker">
+  <div class="tracker-label">Page</div>
+  <div class="tracker-current" id="trackerLabel">Slide 1 of 9</div>
+</div>
+
+<div class="container">
+
+  <!-- ══ SLIDE 1 — What is Twinery? ══ -->
+  <div class="slide-panel active" id="slide-1">
+    <div class="slide-chip"><span class="chip-num">📽 Slide 1</span><span class="chip-title">What is Twinery?</span></div>
+    <div class="platform-banner watch">
+      <span class="pb-icon">👀</span>
+      <div class="pb-text">Watch your teacher <b>on the board</b><small>You'll see a demo of Twinery. Read this page to help it make sense.</small></div>
+    </div>
+    <div class="section-card" id="card-1">
+      <div class="section-header" style="background:#EEEFFE">
+        <div class="section-icon" style="background:#2D3282;color:#fff">🎮</div>
+        <div><div class="step-badge" style="background:#2D3282;color:#fff">What is it?</div><h2>Twinery — The Big Picture</h2></div>
+      </div>
+      <div class="section-body">
+        <div class="info-box blue">
+          <strong>🎮 Twinery in one sentence</strong>
+          Twinery is a free tool that lets you build <b>text-based adventure games</b> — games where the player reads a story and chooses what happens next. No complex coding needed!
+        </div>
+
+        <div class="look-box">
+          <span class="lo-icon">👀</span>
+          <div><strong>What you'll see on the board</strong>A grid of linked boxes called <b>passages</b>. Each passage is one "room" or moment in your story. Arrows connect them — those are your player's choices.</div>
+        </div>
+
+        <div class="info-box gold">
+          <strong>🏆 Today's goal (KO)</strong>
+          <b>All of you:</b> Use Twinery to create a text-based adventure game.<br>
+          <b>Most of you:</b> Transfer your plan from last lesson into a working game.<br>
+          <b>Some of you:</b> Test a partner's game and give specific, constructive feedback.
+        </div>
+
+        <div class="checklist-label">✅ Check you understand</div>
+        <ul class="checklist">
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I know Twinery is used to make text adventure games</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I understand a "passage" is one scene or room in my game</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I know that arrows in Twinery = choices the player can make</li>
+        </ul>
+        <button class="mark-done-btn" onclick="markDone('card-1',1,this)">✓ Done with this slide</button>
+      </div>
+    </div>
+    <div class="nav-bar"><button class="nav-btn" disabled>← Previous</button><div class="nav-info">Page 1 of 9<span>Slide 1</span></div><button class="nav-btn next" onclick="goSlide(2)">Next →</button></div>
+  </div>
+
+  <!-- ══ SLIDE 2 — Brainstorm your idea ══ -->
+  <div class="slide-panel" id="slide-2">
+    <div class="slide-chip"><span class="chip-num">📽 Slide 2</span><span class="chip-title">Brainstorm your idea</span></div>
+    <div class="platform-banner lessonup">
+      <span class="pb-icon">🟦</span>
+      <div class="pb-text">Do this <b>in LessonUp</b><small>Type your ideas into the LessonUp activity on the board.</small></div>
+    </div>
+    <div class="section-card" id="card-2">
+      <div class="section-header" style="background:var(--purple-pale)">
+        <div class="section-icon" style="background:var(--purple);color:#fff">💡</div>
+        <div><div class="step-badge" style="background:var(--purple);color:#fff">Brainstorm</div><h2>Come Up With Your Game Idea</h2></div>
+      </div>
+      <div class="section-body">
+        <div class="info-box purple">
+          <strong>💡 The task</strong>
+          Think of as many ideas as you can for a text-based adventure game. What's the setting? Who is the player? What choices will they face?
+        </div>
+
+        <div class="golden-rule">
+          <div class="golden-rule-icon">⚠️</div>
+          <div class="golden-rule-content">
+            <strong>Keep it simple!</strong>
+            <p>Your game only needs <b>5–8 passages</b> for now. Don't plan a 50-room epic — start small, get it working, then add more if you have time.</p>
+          </div>
+        </div>
+
+        <div class="info-box blue">
+          <strong>🎯 Stuck for ideas? Try one of these!</strong>
+          Click a scenario below to see starter ideas you can use or adapt.
+        </div>
+
+        <div class="scenario-grid">
+          <div class="scenario-card" onclick="showScenario('haunted')">
+            <span class="sc-emoji">👻</span>
+            <div class="sc-title">Haunted School</div>
+            <div class="sc-desc">You're locked in school after dark. Strange things are happening...</div>
+          </div>
+          <div class="scenario-card" onclick="showScenario('escape')">
+            <span class="sc-emoji">🚀</span>
+            <div class="sc-title">Space Escape</div>
+            <div class="sc-desc">Your spacecraft is failing. Can you fix it and survive?</div>
+          </div>
+          <div class="scenario-card" onclick="showScenario('forest')">
+            <span class="sc-emoji">🌲</span>
+            <div class="sc-title">Lost in the Forest</div>
+            <div class="sc-desc">A walk goes wrong. Which path do you take to find your way out?</div>
+          </div>
+          <div class="scenario-card" onclick="showScenario('heist')">
+            <span class="sc-emoji">💎</span>
+            <div class="sc-title">Museum Heist</div>
+            <div class="sc-desc">You're a thief — or a security guard. Either way, tonight's the night.</div>
+          </div>
+          <div class="scenario-card" onclick="showScenario('zombie')">
+            <span class="sc-emoji">🧟</span>
+            <div class="sc-title">Zombie Apocalypse</div>
+            <div class="sc-desc">Mansfield's gone quiet — too quiet. Find survivors, find safety.</div>
+          </div>
+          <div class="scenario-card" onclick="showScenario('own')">
+            <span class="sc-emoji">✍️</span>
+            <div class="sc-title">My Own Idea</div>
+            <div class="sc-desc">I've got my own story — click here for tips on planning it.</div>
+          </div>
+        </div>
+
+        <div class="scenario-detail" id="sd-haunted">
+          <strong>👻 Haunted School — Starter Passages</strong>
+          <b>Start:</b> You're locked in school. The lights flicker. You hear something upstairs...<br><br>
+          <b>Choice 1 →</b> Go upstairs to investigate<br>
+          <b>Choice 2 →</b> Head to the caretaker's office for keys<br><br>
+          <b>Possible endings:</b> Escape through a window / Find out it was just the caretaker's cat / Get trapped forever!
+        </div>
+        <div class="scenario-detail" id="sd-escape">
+          <strong>🚀 Space Escape — Starter Passages</strong>
+          <b>Start:</b> Alarm blaring. Oxygen at 40%. You need to fix the ship — fast.<br><br>
+          <b>Choice 1 →</b> Head to the engine room<br>
+          <b>Choice 2 →</b> Send a distress signal first<br><br>
+          <b>Possible endings:</b> Fix the ship alone / Get rescued / Run out of oxygen trying...
+        </div>
+        <div class="scenario-detail" id="sd-forest">
+          <strong>🌲 Lost in the Forest — Starter Passages</strong>
+          <b>Start:</b> Your phone's dead. It's getting dark. You see two paths ahead.<br><br>
+          <b>Choice 1 →</b> Follow the sound of water<br>
+          <b>Choice 2 →</b> Climb a tree to get your bearings<br><br>
+          <b>Possible endings:</b> Find a road / Find a stranger's cabin / Get more lost than ever
+        </div>
+        <div class="scenario-detail" id="sd-heist">
+          <strong>💎 Museum Heist — Starter Passages</strong>
+          <b>Start:</b> The museum closes. You're either inside trying to steal the diamond — or the guard on duty who suspects something.<br><br>
+          <b>Choice 1 →</b> Check the CCTV footage<br>
+          <b>Choice 2 →</b> Head straight to the vault<br><br>
+          <b>Possible endings:</b> Successful heist / Get caught red-handed / Find something unexpected in the vault
+        </div>
+        <div class="scenario-detail" id="sd-zombie">
+          <strong>🧟 Zombie Apocalypse — Starter Passages</strong>
+          <b>Start:</b> Mansfield is silent. No cars, no people. You spot movement near the retail park...<br><br>
+          <b>Choice 1 →</b> Go check it out — it might be survivors<br>
+          <b>Choice 2 →</b> Head home and barricade the doors<br><br>
+          <b>Possible endings:</b> Find a safe group / Rescue someone / Make a terrible mistake
+        </div>
+        <div class="scenario-detail" id="sd-own">
+          <strong>✍️ Planning Your Own Idea</strong>
+          Think about these three things:<br><br>
+          <b>1. Where?</b> What's the setting? (school, space, a city, a dungeon...)<br>
+          <b>2. Who?</b> Who is the player character?<br>
+          <b>3. What's the problem?</b> What danger or mystery must they solve?<br><br>
+          Once you've got those three, your first passage almost writes itself!
+        </div>
+
+        <div class="checklist-label">✅ Check before moving on</div>
+        <ul class="checklist">
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I have an idea for my game (setting + problem)</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I've typed some ideas into LessonUp</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I've kept it simple — 5 to 8 passages max</li>
+        </ul>
+        <button class="mark-done-btn" onclick="markDone('card-2',2,this)">✓ Done with this slide</button>
+      </div>
+    </div>
+    <div class="nav-bar"><button class="nav-btn" onclick="goSlide(1)">← Previous</button><div class="nav-info">Page 2 of 9<span>Slide 2</span></div><button class="nav-btn next" onclick="goSlide(3)">Next →</button></div>
+  </div>
+
+  <!-- ══ SLIDE 3 — Twinery Demo ══ -->
+  <div class="slide-panel" id="slide-3">
+    <div class="slide-chip"><span class="chip-num">📽 Slide 3</span><span class="chip-title">Demo — Watch the Teacher</span></div>
+    <div class="platform-banner watch">
+      <span class="pb-icon">👀</span>
+      <div class="pb-text">Watch your teacher on the board<small>Your teacher is demonstrating Twinery. Use this page to follow along and remember the steps.</small></div>
+    </div>
+    <div class="section-card" id="card-3">
+      <div class="section-header" style="background:#EEEFFE">
+        <div class="section-icon" style="background:#2D3282;color:#fff">📺</div>
+        <div><div class="step-badge" style="background:#2D3282;color:#fff">Demo</div><h2>Three Things to Learn</h2></div>
+      </div>
+      <div class="section-body">
+
+        <div class="info-box blue">
+          <strong>👀 Watch for these three things</strong>
+          Your teacher will show you exactly how to do each one. Use the notes below to remember them.
+        </div>
+
+        <!-- Step 1 -->
+        <div class="passage-planner">
+          <div class="passage-planner-header">① Naming your passages</div>
+          <div class="passage-row">
+            <div class="passage-label">What to do</div>
+            <div class="passage-content">Double-click on a passage box to open it. The top field is its <b>name</b> — this is what you'll type in double square brackets to link to it.<em>E.g. name it "The Corridor" or "Forest Path"</em></div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">Why it matters</div>
+            <div class="passage-content">The name must <b>exactly match</b> what you type in the link — including capitals and spaces.<em>If your passage is named "Door 1", your link must say [[Door 1]] — not [[door 1]]</em></div>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="passage-planner">
+          <div class="passage-planner-header">② Linking passages with [[double brackets]]</div>
+          <div class="passage-row">
+            <div class="passage-label">The syntax</div>
+            <div class="passage-content">To create a clickable link to another passage, type its name inside <b>double square brackets</b>.<em>These are the [ ] keys — to get double brackets: [[like this]]</em></div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">Example</div>
+            <div class="passage-content">
+              <div class="twine-code" style="margin:0;font-size:13px;padding:10px 14px;">
+                <span class="tc-text">You are stuck at a door.</span><br>
+                <span class="tc-link">[[Door 1]]</span><br>
+                <span class="tc-link">[[Door 2]]</span>
+                <span class="tc-comment">// Each [[link]] becomes a clickable choice</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="passage-planner">
+          <div class="passage-planner-header">③ Testing your game</div>
+          <div class="passage-row">
+            <div class="passage-label">How to test</div>
+            <div class="passage-content">Click the <b>Build</b> menu at the top, then choose <b>Test</b> (or click "Test From Here" when a passage is selected). This opens your game in a new tab so you can play it.</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">What to check</div>
+            <div class="passage-content">Do all your links work? Does the game reach an ending? Fix any broken links by checking the passage names match exactly.<em>Broken links show in red on the map — hover over them to see the problem.</em></div>
+          </div>
+        </div>
+
+        <div class="checklist-label">✅ I've understood the demo</div>
+        <ul class="checklist">
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I know how to name a passage (double-click it)</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I know the link syntax — [[passage name]]</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I know how to test my game using the Build menu</li>
+        </ul>
+        <button class="mark-done-btn" onclick="markDone('card-3',3,this)">✓ Done with this slide</button>
+      </div>
+    </div>
+    <div class="nav-bar"><button class="nav-btn" onclick="goSlide(2)">← Previous</button><div class="nav-info">Page 3 of 9<span>Slide 3</span></div><button class="nav-btn next" onclick="goSlide(4)">Next →</button></div>
+  </div>
+
+  <!-- ══ SLIDE 4 — Open Twinery ══ -->
+  <div class="slide-panel" id="slide-4">
+    <div class="slide-chip"><span class="chip-num">📽 Slide 4</span><span class="chip-title">Open Twinery</span></div>
+    <div class="platform-banner twinery">
+      <span class="pb-icon">🎮</span>
+      <div class="pb-text">Open <b>Twinery</b> now<small>The link is on the board in LessonUp. Click it to open Twinery in a new tab.</small></div>
+    </div>
+    <div class="section-card" id="card-4">
+      <div class="section-header" style="background:#EEEFFE">
+        <div class="section-icon" style="background:#2D3282;color:#fff">🚀</div>
+        <div><div class="step-badge" style="background:#2D3282;color:#fff">Get started</div><h2>Setting Up Twinery</h2></div>
+      </div>
+      <div class="section-body">
+        <div class="info-box blue">
+          <strong>📋 Step-by-step — do this first</strong>
+          <b>1.</b> Click the Twinery link in LessonUp — it will open in a new tab.<br>
+          <b>2.</b> Click <b>"+ New"</b> to create a new story.<br>
+          <b>3.</b> Give your story a name — something that describes your game!<br>
+          <b>4.</b> Double-click the first passage that appears (called "Untitled Passage") to open it.
+        </div>
+
+        <div class="golden-rule">
+          <div class="golden-rule-icon">💡</div>
+          <div class="golden-rule-content">
+            <strong>Your first passage is always the start</strong>
+            <p>The passage with the <b>rocket icon</b> 🚀 on it is where your game begins. Write your opening scene here — set the mood, describe the situation, give the player their first choice!</p>
+          </div>
+        </div>
+
+        <div class="info-box dark">
+          <strong>📝 Example — opening passage text</strong>
+          The corridors are dark. The last bus left an hour ago and somehow — you're still here.<br><br>
+          <span style="color:#67E8F9">[[Try the main exit]]</span><br>
+          <span style="color:#67E8F9">[[Head to the caretaker's office]]</span>
+        </div>
+
+        <div class="checklist-label">✅ Check before building</div>
+        <ul class="checklist">
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>Twinery is open in a new tab</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I've created a new story and given it a name</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I've opened my first (starting) passage</li>
+        </ul>
+        <button class="mark-done-btn" onclick="markDone('card-4',4,this)">✓ Done with this slide</button>
+      </div>
+    </div>
+    <div class="nav-bar"><button class="nav-btn" onclick="goSlide(3)">← Previous</button><div class="nav-info">Page 4 of 9<span>Slide 4</span></div><button class="nav-btn next" onclick="goSlide(5)">Next →</button></div>
+  </div>
+
+  <!-- ══ SLIDE 5 — Build your game ══ -->
+  <div class="slide-panel" id="slide-5">
+    <div class="slide-chip"><span class="chip-num">📽 Slide 5</span><span class="chip-title">Build Your Game!</span></div>
+    <div class="platform-banner twinery">
+      <span class="pb-icon">🎮</span>
+      <div class="pb-text">Work in <b>Twinery</b><small>This is your main building time. Use this page if you get stuck.</small></div>
+    </div>
+    <div class="section-card" id="card-5">
+      <div class="section-header" style="background:#EEEFFE">
+        <div class="section-icon" style="background:#2D3282;color:#fff">🔨</div>
+        <div><div class="step-badge" style="background:#2D3282;color:#fff">Build time</div><h2>Create Your Text Adventure</h2></div>
+      </div>
+      <div class="section-body">
+
+        <div class="info-box green">
+          <strong>✅ The building order that works</strong>
+          <b>Step 1:</b> Write your opening passage (the start scene + first 2 choices)<br>
+          <b>Step 2:</b> Twinery will auto-create the linked passages — double-click each one to write its content<br>
+          <b>Step 3:</b> Each passage should give the player another choice — or end the game<br>
+          <b>Step 4:</b> Test as you go using Build → Test
+        </div>
+
+        <!-- Quick reference -->
+        <div class="passage-planner">
+          <div class="passage-planner-header">📖 Quick Reference — Twinery Syntax</div>
+          <div class="passage-row">
+            <div class="passage-label">Link to a passage</div>
+            <div class="passage-content"><code style="background:var(--primary-pale);padding:2px 8px;border-radius:6px;font-size:13px;color:var(--primary)">[[Passage Name]]</code><em>Creates a clickable link. Passage must exist with that exact name.</em></div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">Link with custom text</div>
+            <div class="passage-content"><code style="background:var(--primary-pale);padding:2px 8px;border-radius:6px;font-size:13px;color:var(--primary)">[[Go left|Left Path]]</code><em>The player sees "Go left" but it links to a passage called "Left Path"</em></div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">Bold text</div>
+            <div class="passage-content"><code style="background:var(--primary-pale);padding:2px 8px;border-radius:6px;font-size:13px;color:var(--primary)">**bold text**</code><em>Wrap text in double asterisks to make it bold</em></div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">New paragraph</div>
+            <div class="passage-content">Just press <b>Enter twice</b> to start a new paragraph — same as normal typing.<em>One Enter = line break. Two Enters = paragraph gap.</em></div>
+          </div>
+        </div>
+
+        <!-- Common mistakes -->
+        <div class="info-box coral">
+          <strong>⚠️ Common mistakes — avoid these!</strong>
+          <b>❌ Wrong capitals:</b> [[door 1]] won't link to a passage called "Door 1"<br>
+          <b>❌ Extra spaces:</b> [[Door 1 ]] (note the space before ]]) will break the link<br>
+          <b>❌ No ending:</b> Every path should reach a dead end passage — otherwise players get lost!<br>
+          <b>❌ Too complex:</b> Build 5 passages that work over 20 that don't
+        </div>
+
+        <div class="starter-box">
+          <div class="starter-label">💡 Stuck writing a passage? Try these sentence starters</div>
+          <button class="starter-btn" onclick="insertStarter('You arrive at... and immediately notice...')">Arrival scene</button>
+          <button class="starter-btn purple-btn" onclick="insertStarter('You have two options. You could... or you could...')">Two choices</button>
+          <button class="starter-btn teal-btn" onclick="insertStarter('Suddenly, something unexpected happens...')">Twist moment</button>
+          <button class="starter-btn coral-btn" onclick="insertStarter('That was a bad idea. You... and the game is over.')">Bad ending</button>
+          <button class="starter-btn green-btn" onclick="insertStarter('You made it! Against all odds, you managed to...')">Good ending</button>
+        </div>
+
+        <div class="checklist-label">✅ Building checklist</div>
+        <ul class="checklist">
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>My opening passage is written and has at least 2 choices</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I've written content in at least 3 passages total</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>At least one path leads to an ending</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I've tested my game using Build → Test and it works</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>No links are broken (red arrows on the map)</li>
+        </ul>
+        <button class="mark-done-btn" onclick="markDone('card-5',5,this)">✓ Done with this slide</button>
+      </div>
+    </div>
+    <div class="nav-bar"><button class="nav-btn" onclick="goSlide(4)">← Previous</button><div class="nav-info">Page 5 of 9<span>Slide 5</span></div><button class="nav-btn next" onclick="goSlide(6)">Next →</button></div>
+  </div>
+
+  <!-- ══ SLIDE 6 — Fix broken links ══ -->
+  <div class="slide-panel" id="slide-6">
+    <div class="slide-chip"><span class="chip-num">📽 Slide 6</span><span class="chip-title">Fixing Problems</span></div>
+    <div class="platform-banner twinery">
+      <span class="pb-icon">🔧</span>
+      <div class="pb-text">Back in <b>Twinery</b><small>Use this page if something isn't working in your game.</small></div>
+    </div>
+    <div class="section-card" id="card-6">
+      <div class="section-header" style="background:var(--coral-pale)">
+        <div class="section-icon" style="background:var(--coral);color:#fff">🔧</div>
+        <div><div class="step-badge" style="background:var(--coral);color:#fff">Troubleshoot</div><h2>When Things Go Wrong</h2></div>
+      </div>
+      <div class="section-body">
+
+        <div class="passage-planner">
+          <div class="passage-planner-header">🐛 Common Problems and Fixes</div>
+          <div class="passage-row">
+            <div class="passage-label">🔴 Red arrow on map</div>
+            <div class="passage-content"><b>Problem:</b> Broken link — passage name doesn't match the [[link]]<br><b>Fix:</b> Check spelling, capitals and spaces match exactly in both places</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">🔗 Link not clickable in test</div>
+            <div class="passage-content"><b>Problem:</b> You may have typed single brackets [like this] instead of double [[like this]]<br><b>Fix:</b> Edit the passage and add the missing bracket</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">📄 Passage is empty</div>
+            <div class="passage-content"><b>Problem:</b> Twinery auto-created a passage but you haven't written anything in it yet<br><b>Fix:</b> Double-click it on the map and add your text and choices</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">🏁 No ending</div>
+            <div class="passage-content"><b>Problem:</b> Some paths go on forever without reaching a conclusion<br><b>Fix:</b> Add a final passage with no links — just a sentence ending the story</div>
+          </div>
+        </div>
+
+        <div class="look-box">
+          <span class="lo-icon">💡</span>
+          <div><strong>Top tip</strong>If you're really stuck, add a simple passage with just one line — "You chose poorly. Game over." It's better to have a complete game than a broken one!</div>
+        </div>
+
+        <div class="checklist-label">✅ Fixed and ready to go</div>
+        <ul class="checklist">
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>No red arrows on my map</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>All paths lead somewhere (no dead ends by accident)</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I can play my game start to finish in test mode</li>
+        </ul>
+        <button class="mark-done-btn" onclick="markDone('card-6',6,this)">✓ Done with this slide</button>
+      </div>
+    </div>
+    <div class="nav-bar"><button class="nav-btn" onclick="goSlide(5)">← Previous</button><div class="nav-info">Page 6 of 9<span>Slide 6</span></div><button class="nav-btn next" onclick="goSlide(7)">Next →</button></div>
+  </div>
+
+  <!-- ══ SLIDE 7 — Game Testing ══ -->
+  <div class="slide-panel" id="slide-7">
+    <div class="slide-chip"><span class="chip-num">📽 Slide 7</span><span class="chip-title">Game Testing</span></div>
+    <div class="platform-banner lessonup">
+      <span class="pb-icon">🟦</span>
+      <div class="pb-text">Feedback goes <b>in LessonUp</b><small>Play your partner's game in Twinery, then write your feedback into LessonUp.</small></div>
+    </div>
+    <div class="section-card" id="card-7">
+      <div class="section-header" style="background:var(--green-pale)">
+        <div class="section-icon" style="background:var(--green);color:#fff">🕹️</div>
+        <div><div class="step-badge" style="background:var(--green);color:#fff">Peer Feedback</div><h2>Test a Partner's Game</h2></div>
+      </div>
+      <div class="section-body">
+        <div class="info-box green">
+          <strong>📋 How this works</strong>
+          <b>1.</b> Your partner loads their game into preview/test mode.<br>
+          <b>2.</b> You play their game — make different choices, try to find all the endings.<br>
+          <b>3.</b> Write your feedback into LessonUp using the structure below.
+        </div>
+
+        <div class="info-box gold">
+          <strong>⚠️ What makes feedback useful?</strong>
+          "It was good" tells your partner nothing. "Make it better" tells them nothing. Be <b>specific</b> — say exactly what you noticed and why.
+        </div>
+
+        <div class="feedback-grid">
+          <div class="feedback-good">
+            <div class="feedback-label">✅ Positive point</div>
+            <p>What worked well? What did you enjoy? What would you tell someone else about it?</p>
+          </div>
+          <div class="feedback-improve">
+            <div class="feedback-label">🔧 Constructive improvement</div>
+            <p>One specific thing that could be better — and <b>how</b> to fix it.</p>
+          </div>
+        </div>
+
+        <div class="starter-box">
+          <div class="starter-label">💡 Sentence starters for your feedback — type these into LessonUp</div>
+          <button class="starter-btn green-btn" onclick="insertStarter('The opening scene was effective because...')">Positive — opening</button>
+          <button class="starter-btn green-btn" onclick="insertStarter('I liked the choice between... and... because it made me feel...')">Positive — choices</button>
+          <button class="starter-btn green-btn" onclick="insertStarter('The ending was satisfying / surprising / unexpected because...')">Positive — ending</button>
+          <button class="starter-btn coral-btn" onclick="insertStarter('One thing to improve: the passage called \"...\" could be better because... You could fix this by...')">Improvement</button>
+          <button class="starter-btn purple-btn" onclick="insertStarter('I found a broken link on the passage called \"...\" — the link [[...]] doesn\'t seem to connect.')">Found a bug!</button>
+        </div>
+
+        <div class="checklist-label">✅ Feedback checklist</div>
+        <ul class="checklist">
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I played my partner's game and tried multiple paths</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I wrote a positive point that is specific (not just "it was good")</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I wrote a constructive improvement with a suggestion on how to fix it</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I've entered my feedback into LessonUp</li>
+        </ul>
+        <button class="mark-done-btn" onclick="markDone('card-7',7,this)">✓ Done with this slide</button>
+      </div>
+    </div>
+    <div class="nav-bar"><button class="nav-btn" onclick="goSlide(6)">← Previous</button><div class="nav-info">Page 7 of 9<span>Slide 7</span></div><button class="nav-btn next" onclick="goSlide(8)">Next →</button></div>
+  </div>
+
+  <!-- ══ SLIDE 8 — Publish & Submit ══ -->
+  <div class="slide-panel" id="slide-8">
+    <div class="slide-chip"><span class="chip-num">📽 Slide 8</span><span class="chip-title">Publish & Submit</span></div>
+    <div class="platform-banner lessonup">
+      <span class="pb-icon">🟦</span>
+      <div class="pb-text">Submit your game <b>via Teams</b><small>Follow these steps carefully to publish and upload your finished game.</small></div>
+    </div>
+    <div class="section-card" id="card-8">
+      <div class="section-header" style="background:var(--teal-pale)">
+        <div class="section-icon" style="background:var(--teal);color:#fff">📤</div>
+        <div><div class="step-badge" style="background:var(--teal);color:#fff">Submit</div><h2>Publish Your Game to a File</h2></div>
+      </div>
+      <div class="section-body">
+        <div class="passage-planner">
+          <div class="passage-planner-header">📤 Step-by-step — Publishing Your Game</div>
+          <div class="passage-row">
+            <div class="passage-label">Step 1</div>
+            <div class="passage-content">In Twinery, go back to the story map view (click <b>← Back</b> at the top left if you're inside a passage)</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">Step 2</div>
+            <div class="passage-content">Click the <b>Build</b> menu at the top of the screen</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">Step 3</div>
+            <div class="passage-content">Select <b>"Publish to File"</b> — this will download your game as an HTML file</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">Step 4</div>
+            <div class="passage-content">Find the downloaded file (check your Downloads folder) and <b>upload it to Teams</b> in the assignment your teacher has set</div>
+          </div>
+        </div>
+
+        <div class="look-box">
+          <span class="lo-icon">💡</span>
+          <div><strong>What does the file look like?</strong>Your published game is saved as an <b>.html file</b>. Anyone can open it in a web browser and play your game — no Twinery needed!</div>
+        </div>
+
+        <div class="info-box coral">
+          <strong>⚠️ Don't forget!</strong>
+          Make sure you've tested your game before publishing. Play it one last time, check all your links work, and make sure every path reaches an ending.
+        </div>
+
+        <div class="checklist-label">✅ Submission checklist</div>
+        <ul class="checklist">
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I've done a final test — all links work</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I clicked Build → Publish to File</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I found the .html file in my Downloads folder</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I uploaded it to the Teams assignment</li>
+        </ul>
+        <button class="mark-done-btn" onclick="markDone('card-8',8,this)">✓ Done with this slide</button>
+      </div>
+    </div>
+    <div class="nav-bar"><button class="nav-btn" onclick="goSlide(7)">← Previous</button><div class="nav-info">Page 8 of 9<span>Slide 8</span></div><button class="nav-btn next" onclick="goSlide(9)">Next →</button></div>
+  </div>
+
+  <!-- ══ SLIDE 9 — Extension ══ -->
+  <div class="slide-panel" id="slide-9">
+    <div class="slide-chip"><span class="chip-num">⚡ Slide 9</span><span class="chip-title">Finished early? Challenge time!</span></div>
+
+    <div class="celebrate-banner show" id="celebrate">
+      <span class="big-emoji">🎉</span>
+      <div><strong>Game submitted!</strong> Now push yourself with the extension tasks below.</div>
+    </div>
+
+    <div class="section-card" id="card-9">
+      <div class="section-header" style="background:var(--purple-pale)">
+        <div class="section-icon" style="background:var(--purple);color:#fff">⚡</div>
+        <div><div class="step-badge" style="background:var(--purple);color:#fff">⚡ Extension</div><h2>Level Up Your Game</h2></div>
+      </div>
+      <div class="section-body">
+        <div class="info-box purple">
+          <strong>⚡ Finished? Try these challenges</strong>
+          Pick any of the tasks below to improve your game further. Each one adds a new layer of quality.
+        </div>
+
+        <div class="passage-planner">
+          <div class="passage-planner-header">🏆 Extension Challenges — choose any</div>
+          <div class="passage-row">
+            <div class="passage-label">🌿 Add a branch</div>
+            <div class="passage-content">Add a completely new branch to your game — a third choice from your starting passage that leads to a different adventure path with at least 2 more passages.</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">😱 Multiple endings</div>
+            <div class="passage-content">Make sure your game has at least <b>3 different endings</b> — one good, one bad, and one surprising or unexpected one.</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">✍️ Improve the writing</div>
+            <div class="passage-content">Go back through each passage and improve the writing. Use descriptive language — sounds, smells, feelings. Make the player feel like they're really there.</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">🔄 Loop back</div>
+            <div class="passage-content">Can you create a passage that loops back to an earlier point in the story? (e.g. making the wrong choice sends you back to try again)</div>
+          </div>
+          <div class="passage-row">
+            <div class="passage-label">🎨 Custom link text</div>
+            <div class="passage-content">Use the <code style="background:var(--primary-pale);padding:1px 6px;border-radius:4px;font-size:12px;color:var(--primary)">[[display text|Passage Name]]</code> syntax to make your choices sound more dramatic.<em>E.g. [[Run as fast as you can|Forest Path]] instead of just [[Forest Path]]</em></div>
+          </div>
+        </div>
+
+        <div class="checklist-label">⚡ Extension checklist</div>
+        <ul class="checklist">
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I added at least one new branch or passage</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>My game has 3 or more distinct endings</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I've improved my writing in at least 2 passages</li>
+          <li onclick="toggleCheck(this)"><span class="check-box"></span>I re-published and re-uploaded my improved version to Teams</li>
+        </ul>
+        <button class="mark-done-btn" onclick="markDone('card-9',9,this)">⚡ Extension complete!</button>
+      </div>
+    </div>
+    <div class="nav-bar"><button class="nav-btn" onclick="goSlide(8)">← Previous</button><div class="nav-info">Page 9 of 9<span>Slide 9</span></div><button class="nav-btn next" disabled>All done! 🎮</button></div>
+  </div>
+
+</div>
+
+<div style="text-align:center;padding:22px 16px 40px;color:var(--text-soft);font-size:12px;">
+  Y9 Computing — Garibaldi School &nbsp;|&nbsp; Games Design · Lesson 3 — Twinery
+</div>
+
+<script>
+  const TOTAL = 9;
+  const done = new Set();
+  const tracker = document.getElementById('tracker');
+  const trackerLabel = document.getElementById('trackerLabel');
+
+  for (let i = 1; i <= TOTAL; i++) {
+    const pip = document.createElement('div');
+    pip.className = 'pip' + (i === 1 ? ' active' : '');
+    pip.id = 'pip-' + i;
+    pip.textContent = i;
+    pip.title = 'Jump to slide ' + i;
+    pip.onclick = () => goSlide(i);
+    tracker.insertBefore(pip, trackerLabel);
+  }
+
+  let current = 1;
+
+  function goSlide(n) {
+    if (n < 1 || n > TOTAL) return;
+    document.getElementById('slide-' + current).classList.remove('active');
+    document.getElementById('pip-' + current).classList.remove('active');
+    current = n;
+    document.getElementById('slide-' + current).classList.add('active');
+    document.getElementById('pip-' + current).classList.add('active');
+    trackerLabel.textContent = 'Slide ' + current + ' of ' + TOTAL;
+    tracker.scrollTo({ left: (n - 1) * 36 - 60, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelectorAll('.starter-popup').forEach(p => p.remove());
+  }
+
+  function markDone(cardId, slideNum, btn) {
+    document.getElementById(cardId).classList.add('complete');
+    btn.classList.add('done'); btn.textContent = '✓ Done!'; btn.disabled = true;
+    done.add(slideNum);
+    document.getElementById('pip-' + slideNum).classList.add('done');
+  }
+
+  function toggleCheck(li) {
+    li.classList.toggle('checked');
+    li.querySelector('.check-box').textContent = li.classList.contains('checked') ? '✓' : '';
+  }
+
+  function insertStarter(text) {
+    document.querySelectorAll('.starter-popup').forEach(p => p.remove());
+    document.querySelectorAll('.starter-active').forEach(b => b.classList.remove('starter-active'));
+    let clickedBtn = null;
+    document.querySelectorAll('.starter-btn').forEach(btn => {
+      const oc = btn.getAttribute('onclick') || '';
+      const m = oc.match(/insertStarter\('((?:[^'\\]|\\.)*)'\)/);
+      if (m && m[1].replace(/\\'/g,"'") === text) clickedBtn = btn;
+    });
+    const popup = document.createElement('div');
+    popup.className = 'starter-popup';
+    popup.innerHTML = '✏️ <b>Use this:</b> ' + text;
+    if (clickedBtn) {
+      clickedBtn.classList.add('starter-active');
+      const box = clickedBtn.closest('.starter-box');
+      if (box) box.after(popup);
+      setTimeout(() => { clickedBtn.classList.remove('starter-active'); popup.remove(); }, 6000);
+    }
+  }
+
+  function showScenario(id) {
+    // Hide all details and deselect cards
+    document.querySelectorAll('.scenario-detail').forEach(d => d.classList.remove('show'));
+    document.querySelectorAll('.scenario-card').forEach(c => c.classList.remove('selected'));
+    // Show the clicked one
+    const detail = document.getElementById('sd-' + id);
+    // Find the card that was clicked
+    const cards = document.querySelectorAll('.scenario-card');
+    cards.forEach(card => {
+      if (card.getAttribute('onclick') === "showScenario('" + id + "')") {
+        card.classList.add('selected');
+      }
+    });
+    if (detail) {
+      detail.classList.add('show');
+      detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+</script>
+</body>
+</html>
